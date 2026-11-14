@@ -23,7 +23,7 @@ export const Route = createFileRoute('/')({
           'Nasrul Huda is an AI/ML engineer living in Hamburg, Germany, working at the intersection of AI, software engineering, and research.',
         name: 'description',
       },
-      { content: '#f6f6f6', name: 'theme-color' },
+      { content: '#f5f1ea', name: 'theme-color' },
       { title: 'Nasrul Huda' },
     ],
   }),

@@ -16,6 +16,7 @@ export default function Eustoma({
   const stageRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<Engine | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [interacted, setInteracted] = useState(false);
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export default function Eustoma({
     if (!stage) return;
     const engine = createEustoma({
       avoid: () => avoid?.current ?? null,
+      onInteract: () => setInteracted(true),
       onMessage: setMessage,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)')
         .matches,
@@ -61,6 +63,7 @@ export default function Eustoma({
     const action = actions[event.key];
     if (!action) return;
     event.preventDefault();
+    setInteracted(true);
     action();
   };
 
@@ -77,10 +80,19 @@ export default function Eustoma({
         tabIndex={0}
       />
       <p className="sr-only" id="eustoma-hint">
-        Drag to turn it and click to send a ripple through it. With the
-        keyboard, arrow keys turn and tilt it, and Enter sends a ripple.
+        Drag or scroll to turn it and click to send a ripple through it. With
+        the keyboard, arrow keys turn and tilt it, and Enter sends a ripple.
       </p>
-      <p className="eustoma-caption">Eustoma</p>
+      <p className="eustoma-caption">
+        <span>Eustoma</span>
+        <span
+          aria-hidden="true"
+          className={interacted ? 'eustoma-hint is-hidden' : 'eustoma-hint'}
+        >
+          {' '}
+          · drag · scroll · click
+        </span>
+      </p>
       {message ? (
         <p className="eustoma-message" role="status">
           {message}

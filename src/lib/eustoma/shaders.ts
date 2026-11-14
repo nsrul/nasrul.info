@@ -119,33 +119,42 @@ void main() {
   float noise = hash(grid);
 
   float ring = 0.0;
+  float wake = 0.0;
   for (int i = 0; i < ${RIPPLES}; i++) {
     vec4 r = u_ripples[i];
-    float d = (length(center - r.xy) - r.z) / (u_cell.x * 6.0);
+    if (r.w <= 0.001) continue;
+    float dist = length(center - r.xy);
+    float d = (dist - r.z) / (u_cell.x * 6.0);
     ring += r.w * exp(-d * d);
+    // A trailing stipple wake lingers briefly inside the expanding ring.
+    float trail = (r.z - dist) / (u_cell.x * 22.0);
+    if (trail > 0.0 && trail < 1.35) {
+      wake += r.w * 0.48 * exp(-trail * 1.9);
+    }
   }
-  ring = min(ring, 1.0);
+  ring = min(ring, 1.25);
+  wake = min(wake, 0.65);
   vec2 h = (center - u_halo.xy) / (u_cell.x * 22.0);
   float halo = u_halo.z * exp(-dot(h, h));
 
   float index;
   if (l < 0.026) {
-    float reveal = ring * 0.9 + halo * 0.4;
-    if (noise < 0.5 || reveal < 0.02) {
+    float reveal = ring * 0.88 + wake * 0.55 + halo * 0.4;
+    if (noise < 0.48 || reveal < 0.02) {
       frag = vec4(0.0, 0.0, 0.0, 1.0);
       return;
     }
-    c = vec3(0.3, 0.22, 0.42) * reveal;
-    // Rings raise full characters; the pointer's halo only stirs up dust.
+    c = vec3(0.3, 0.22, 0.42) * min(reveal, 1.0);
+    // Rings raise full characters at the crest, then settle into fine stipple.
     float churn = fract(noise * 7.31 + floor(u_time * 6.0) * 0.113);
-    index = ring > halo ? 7.0 + floor(churn * 23.0) : 1.0 + floor(churn * 6.0);
+    index = ring > 0.26 ? 7.0 + floor(churn * 23.0) : 1.0 + floor(churn * 6.0);
   } else {
     if (l < 0.16) index = 1.0 + floor(noise * 6.0);
     else index = 7.0 + floor(noise * 23.0);
     if (c.g > c.r * 1.4 && noise > 0.68) index = 28.0;
     if (ring > 0.08) index = 7.0 + floor(fract(noise * 13.7 + floor(u_time * 20.0) * 0.171) * 23.0);
     c = mix(c, c * 1.75 + vec3(0.05, 0.025, 0.075), smoothstep(0.15, 0.6, l));
-    c *= 1.0 + ring * 0.9;
+    c *= 1.0 + ring * 0.95 + wake * 0.3;
   }
   vec2 tile = vec2(mod(index, 8.0), 3.0 - floor(index / 8.0));
   vec2 atlasUV = (tile + vec2(local.x * 0.68 + 0.16, local.y * 0.8 + 0.1)) / vec2(8.0, 4.0);

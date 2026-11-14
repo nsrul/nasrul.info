@@ -11,7 +11,7 @@ export const Route = createFileRoute('/featured')({
     meta: [
       {
         content:
-          'Selected work by Nasrul Huda, from agentic platforms for medical writing to macOS tools and research projects.',
+          'Featured projects by Nasrul Huda, from agentic platforms for medical writing to macOS tools and research projects.',
         name: 'description',
       },
       { title: 'Featured · Nasrul Huda' },

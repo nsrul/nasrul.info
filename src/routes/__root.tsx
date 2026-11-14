@@ -1,5 +1,6 @@
 import { AppProviders, AppShell } from '../App';
 import appCss from '../assets/styles/globals.css?url';
+import portfolioCss from '../assets/styles/portfolio.css?url';
 import NotFound from '../pages/NotFound';
 import {
   HeadContent,
@@ -17,6 +18,7 @@ export const Route = createRootRoute({
         rel: 'manifest',
       },
       { href: appCss, rel: 'stylesheet' },
+      { href: portfolioCss, rel: 'stylesheet' },
     ],
     meta: [
       { charSet: 'utf-8' },
@@ -25,7 +27,7 @@ export const Route = createRootRoute({
         name: 'viewport',
       },
       { content: 'AI/ML Engineer.', name: 'description' },
-      { content: '#f6f6f6', name: 'theme-color' },
+      { content: '#f5f1ea', name: 'theme-color' },
       { content: 'Nasrul Huda', property: 'og:title' },
       { content: 'website', property: 'og:type' },
       { content: 'https://nasrul.info', property: 'og:url' },

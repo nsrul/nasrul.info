@@ -19,7 +19,7 @@ export const Route = createFileRoute('/resources')({
           'Articles, essays, and videos that have shaped Nasrul Huda’s thinking.',
         name: 'description',
       },
-      { content: '#f6f6f6', name: 'theme-color' },
+      { content: '#f5f1ea', name: 'theme-color' },
       { title: 'Resources · Nasrul Huda' },
     ],
   }),

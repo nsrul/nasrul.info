@@ -98,8 +98,7 @@ export default function IdentityPane() {
         <a href="/">Nasrul Huda</a>
       </h1>
       <p>
-        I’m an AI/ML Engineer. I live in <mark>Hamburg, Germany</mark>.
-        Currently, I work at{' '}
+        I’m an AI/ML Engineer. I live in Hamburg, Germany. Currently, I work at{' '}
         <a href="https://pharos-labs.com" rel="noreferrer">
           Pharos Labs
         </a>{' '}
@@ -136,10 +135,8 @@ export default function IdentityPane() {
         </a>{' '}
         or <a href="mailto:hi@nasrul.info">get in touch</a>.
       </p>
-      <p>
-        <em>
-          Last updated: <time dateTime="2026-11-01">1 November 2026</time>
-        </em>
+      <p className="pane-meta">
+        Updated <time dateTime="2026-11-01">1 Nov 2026</time>
       </p>
       {portrait ? (
         <img

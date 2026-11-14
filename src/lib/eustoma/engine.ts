@@ -32,6 +32,7 @@ type Options = {
   // An element drawn over the stage, such as the section links, that the
   // annotations should keep clear of.
   avoid?: () => Element | null;
+  onInteract?: () => void;
   onMessage: (message: string | null) => void;
   reducedMotion: boolean;
   stage: HTMLElement;
@@ -60,7 +61,7 @@ const TILT = 0.004; // radians per pixel of vertical drag
 const PITCH = 0.17; // the composed camera elevation
 const PITCH_MIN = -0.25;
 const PITCH_MAX = 0.8;
-const ZOOM = 1.6; // the blossoms fill the frame and the stems run off below
+const ZOOM = 1.18; // scaled down so the flower breathes with generous margins
 const DISTANCE = 9.4;
 const GUST = 0.003; // bend velocity per pixel of pointer travel
 const SPRING = 14;
@@ -82,6 +83,7 @@ type Label = {
   point: Vec3;
   reach: number;
   side: number;
+  tag: string;
 };
 
 const BLOOM: Vec3 = [0.51, 2.14, 0.25];
@@ -89,14 +91,35 @@ const SIDE_BLOOM: Vec3 = [-0.6, 0.8, 0.58];
 const ROOT: Vec3 = [0.05, -1.77, 0.03];
 
 const createLabels = (): Label[] => [
-  { around: [0.16, 1.51, 0], dy: -27, point: BLOOM, reach: 1.15, side: 1 },
-  { around: [-0.62, 0.67, 0.29], dy: 4, point: SIDE_BLOOM, reach: 0.85, side: -1 },
-  { around: [0.05, -1.77, 0.03], dy: 8, point: ROOT, reach: 0.12, side: 1 },
+  {
+    around: [0.16, 1.51, 0],
+    dy: -27,
+    point: BLOOM,
+    reach: 1.15,
+    side: 1,
+    tag: 'COROLLA',
+  },
+  {
+    around: [-0.62, 0.67, 0.29],
+    dy: 4,
+    point: SIDE_BLOOM,
+    reach: 0.85,
+    side: -1,
+    tag: 'FLORET',
+  },
+  {
+    around: [0.05, -1.77, 0.03],
+    dy: 8,
+    point: ROOT,
+    reach: 0.12,
+    side: 1,
+    tag: 'PEDICEL',
+  },
 ];
 
 const INK: Record<'dark' | 'light', { line: Rgba; text: Rgba }> = {
-  dark: { line: [153, 146, 171, 0.38], text: [193, 188, 200, 0.85] },
-  light: { line: [105, 89, 123, 0.45], text: [84, 71, 103, 0.82] },
+  dark: { line: [176, 168, 192, 0.4], text: [214, 208, 222, 0.86] },
+  light: { line: [102, 86, 118, 0.44], text: [78, 66, 94, 0.84] },
 };
 
 const rgba = ([r, g, b, a]: Rgba, fade: number) =>
@@ -131,7 +154,7 @@ function readTheme(element: Element) {
   const dark = document.documentElement.classList.contains('dark');
   const paper =
     parseColor(getComputedStyle(element).getPropertyValue('--paper')) ??
-    (dark ? [36, 34, 32] : [246, 246, 246]);
+    (dark ? [20, 19, 18] : [245, 241, 234]);
   return { dark, paper };
 }
 
@@ -338,6 +361,14 @@ export function createEustoma(options: Options): Eustoma | null {
   let reticleX = 0;
   let reticleY = 0;
   let reticleSize = 14;
+  let hoveredNode = -1;
+  let lockStrength = 0;
+  let notifiedInteract = false;
+  const markInteracted = () => {
+    if (notifiedInteract) return;
+    notifiedInteract = true;
+    options.onInteract?.();
+  };
   const pointer = {
     down: false,
     id: -1,
@@ -350,7 +381,7 @@ export function createEustoma(options: Options): Eustoma | null {
     x: 0,
     y: 0,
   };
-  const ripples: { age: number; x: number; y: number }[] = [];
+  const ripples: { age: number; power: number; x: number; y: number }[] = [];
   const rippleData = new Float32Array(RIPPLES * 4);
   const labels = createLabels();
   let avoid: Rect | null = null;
@@ -372,8 +403,8 @@ export function createEustoma(options: Options): Eustoma | null {
     const aspect = width / height;
     // Narrow canvases pull back so the blossoms still fit side to side.
     const distance = (DISTANCE * Math.max(1, 0.85 / aspect)) / ZOOM;
-    // Framed on the blossoms rather than the whole plant.
-    const center = 0.13 + (ZOOM - 1) * 1.7;
+    // Framed on the blossoms rather than the whole plant, keeping stems running off below.
+    const center = 0.72;
     const at: Vec3 = [0, center, 0];
     const eye: Vec3 = [
       0,
@@ -415,6 +446,19 @@ export function createEustoma(options: Options): Eustoma | null {
   }
 
   const project = (p: Vec3) => toScreen(place(p));
+
+  function nearestNode(x: number, y: number) {
+    let best: { dist: number; index: number; px: number; py: number } | null =
+      null;
+    for (const [index, label] of labels.entries()) {
+      const [px, py] = project(label.point);
+      const dist = Math.hypot(x - px, y - py);
+      if (dist < 72 && (!best || dist < best.dist)) {
+        best = { dist, index, px, py };
+      }
+    }
+    return best;
+  }
 
   function toScreen(q: Vec3): [number, number] {
     const m = cameraMatrix;
@@ -525,9 +569,22 @@ export function createEustoma(options: Options): Eustoma | null {
     const [nx, ny] = toNdc(pointer.x, pointer.y);
     breathX += (nx - breathX) * ease(dt, 0.07);
     breathY += (ny - breathY) * ease(dt, 0.07);
-    reticleX += (pointer.x - reticleX) * ease(dt, still ? 0.001 : 0.05);
-    reticleY += (pointer.y - reticleY) * ease(dt, still ? 0.001 : 0.05);
-    reticleSize += ((pointer.down ? 9 : 14) - reticleSize) * ease(dt, 0.08);
+
+    const snap =
+      pointer.inside && !pointer.down ? nearestNode(pointer.x, pointer.y) : null;
+    hoveredNode = snap ? snap.index : -1;
+    const targetLock = snap ? 1 - smooth(18, 72, snap.dist) : 0;
+    lockStrength += (targetLock - lockStrength) * ease(dt, 0.1);
+    const targetX = snap
+      ? pointer.x + (snap.px - pointer.x) * targetLock * 0.72
+      : pointer.x;
+    const targetY = snap
+      ? pointer.y + (snap.py - pointer.y) * targetLock * 0.72
+      : pointer.y;
+    reticleX += (targetX - reticleX) * ease(dt, still ? 0.001 : 0.05);
+    reticleY += (targetY - reticleY) * ease(dt, still ? 0.001 : 0.05);
+    const targetSize = pointer.down ? 9 : snap ? 11 : 14;
+    reticleSize += (targetSize - reticleSize) * ease(dt, 0.08);
 
     for (const r of ripples) r.age += dt;
     while (ripples.length > 0 && ripples[0].age > RIPPLE_LIFE) ripples.shift();
@@ -539,10 +596,11 @@ export function createEustoma(options: Options): Eustoma | null {
     const colors = theme.dark ? INK.dark : INK.light;
     ink.lineWidth = 0.6;
 
-    // The reticle follows the pointer like a viewfinder and tightens on grab.
+    // The reticle follows the pointer like a viewfinder and tightens on grab
+    // or when locking onto one of the specimen's blossoms.
     if (presence > 0.01) {
       const s = reticleSize;
-      ink.strokeStyle = rgba(colors.line, presence * 1.3);
+      ink.strokeStyle = rgba(colors.line, presence * (1.3 + lockStrength * 0.5));
       for (const [a, b] of [
         [-1, -1],
         [1, -1],
@@ -555,13 +613,18 @@ export function createEustoma(options: Options): Eustoma | null {
         ink.lineTo(reticleX + a * s, reticleY + b * (s - 5));
         ink.stroke();
       }
+      if (lockStrength > 0.15) {
+        ink.fillStyle = rgba(colors.text, presence * lockStrength * 0.9);
+        ink.fillRect(reticleX - 1, reticleY - 1, 2, 2);
+      }
     }
 
     ink.font = `11px ${MONO}`;
     // Each label sits beside its blossom on the side away from the stem, so
     // it stays in open paper however the flower is turned. The side only
     // flips once the blossom is clearly across, so labels never flicker.
-    const callout = (label: Label, text: string) => {
+    const callout = (label: Label, metric: string, active: boolean) => {
+      const text = active ? `${label.tag} · ${metric}` : metric;
       const [px, py] = project(label.point);
       if (px < 5 || px > width - 5 || py < 10 || py > height - 56) return;
       const center = place(label.around);
@@ -589,15 +652,16 @@ export function createEustoma(options: Options): Eustoma | null {
       ) {
         ty = avoid.bottom + 24;
       }
-      ink.strokeStyle = rgba(colors.line, 1);
-      ink.fillStyle = rgba(colors.text, 1);
-      ink.setLineDash([1, 4]);
+      ink.strokeStyle = rgba(colors.line, active ? 1.55 : 1);
+      ink.fillStyle = rgba(colors.text, active ? 1.18 : 1);
+      ink.setLineDash(active ? [2, 2] : [1, 4]);
       ink.beginPath();
       ink.moveTo(px, py);
       ink.lineTo(left ? tx + 6 : tx - 6, ty - 3);
       ink.stroke();
       ink.setLineDash([]);
-      ink.fillRect(px - 1, py - 1, 2, 2);
+      const dotSize = active ? 3 : 2;
+      ink.fillRect(px - dotSize / 2, py - dotSize / 2, dotSize, dotSize);
       ink.textAlign = left ? 'right' : 'left';
       ink.fillText(text, tx, ty);
     };
@@ -605,9 +669,13 @@ export function createEustoma(options: Options): Eustoma | null {
     const where = place(SIDE_BLOOM);
     const lean =
       -2.3 + degrees(Math.atan2(bend[0], 4.2)) + Math.sin(clock * 0.18) * 0.3;
-    callout(blossomLabel, `θ ${degrees(angle).toFixed(1)}°`);
-    callout(sideLabel, `X ${where[0].toFixed(2)}  Y ${where[1].toFixed(2)}`);
-    callout(rootLabel, `∠ ${lean.toFixed(1)}°`);
+    callout(blossomLabel, `θ ${degrees(angle).toFixed(1)}°`, hoveredNode === 0);
+    callout(
+      sideLabel,
+      `X ${where[0].toFixed(2)}  Y ${where[1].toFixed(2)}`,
+      hoveredNode === 1,
+    );
+    callout(rootLabel, `∠ ${lean.toFixed(1)}°`, hoveredNode === 2);
   }
 
   function draw() {
@@ -663,7 +731,12 @@ export function createEustoma(options: Options): Eustoma | null {
     for (const [i, r] of ripples.entries()) {
       const life = 1 - r.age / RIPPLE_LIFE;
       rippleData.set(
-        [r.x * dpr, (height - r.y) * dpr, r.age * RIPPLE_SPEED * dpr, life * life],
+        [
+          r.x * dpr,
+          (height - r.y) * dpr,
+          r.age * RIPPLE_SPEED * dpr,
+          life * life * r.power,
+        ],
         i * 4,
       );
     }
@@ -728,18 +801,41 @@ export function createEustoma(options: Options): Eustoma | null {
     return [event.clientX - rect.left, event.clientY - rect.top];
   }
 
-  function ripple(x = width / 2, y = height / 2) {
+  function ripple(x = width / 2, y = height / 2, power = 1) {
     if (still) return;
-    ripples.push({ age: 0, x, y });
+    ripples.push({ age: 0, power, x, y });
     if (ripples.length > RIPPLES) ripples.shift();
     // A tap pokes the plant away from where it landed.
     const [plantX] = project([0, 0.4, 0]);
     const push = clamp((plantX - x) / (width * 0.3), -1, 1);
     const near = Math.exp(-(((x - plantX) / (width * 0.35)) ** 2));
-    bendVelocity[0] = clamp(bendVelocity[0] + push * 0.9, -3, 3);
-    bendVelocity[1] = clamp(bendVelocity[1] - near * 0.7, -3, 3);
+    bendVelocity[0] = clamp(bendVelocity[0] + push * 0.9 * power, -3, 3);
+    bendVelocity[1] = clamp(bendVelocity[1] - near * 0.7 * power, -3, 3);
+    if (power > 1.05) {
+      spin = clamp(spin + (x < plantX ? 0.55 : -0.55), -4.5, 4.5);
+    }
     [breathX, breathY] = toNdc(x, y);
-    burst = 1;
+    burst = Math.max(burst, power);
+    wake();
+  }
+
+  function onWheel(event: WheelEvent) {
+    if (event.ctrlKey || event.metaKey) return;
+    if (window.matchMedia('(max-width: 900px)').matches) return;
+    event.preventDefault();
+    const mode = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
+    const dx = event.deltaX * mode;
+    const dy = event.deltaY * mode;
+    const orbit = Math.abs(dx) > Math.abs(dy) * 0.35 ? -dx : -dy * 0.55;
+    if (still) {
+      angle += orbit * 0.004;
+    } else {
+      spin = clamp(spin + orbit * 0.014, -4.5, 4.5);
+      bendVelocity[0] = clamp(bendVelocity[0] + orbit * 0.004, -2.2, 2.2);
+    }
+    pitch = clamp(pitch + dy * 0.0012, PITCH_MIN, PITCH_MAX);
+    calm = 0;
+    markInteracted();
     wake();
   }
 
@@ -754,6 +850,7 @@ export function createEustoma(options: Options): Eustoma | null {
       pointer.vy = pointer.vy * 0.5 + (dy / elapsed) * 0.5;
       if (pointer.down && event.pointerId === pointer.id) {
         pointer.moved += Math.hypot(dx, dy);
+        if (pointer.moved >= 6) markInteracted();
         angle += dx * TURN;
         pitch = clamp(pitch + dy * TILT, PITCH_MIN, PITCH_MAX);
       } else if (!still) {
@@ -797,8 +894,17 @@ export function createEustoma(options: Options): Eustoma | null {
     }
     if (!cancelled) {
       const tap = pointer.moved < 6 && event.timeStamp - pointer.startT < 400;
-      if (tap) ripple(pointer.x, pointer.y);
-      else if (!still) spin = clamp(pointer.vx * TURN, -6, 6);
+      markInteracted();
+      if (tap) {
+        const snap = nearestNode(pointer.x, pointer.y);
+        if (snap && snap.index < 2) {
+          ripple(snap.px, snap.py, 1.25);
+        } else {
+          ripple(pointer.x, pointer.y, 1);
+        }
+      } else if (!still) {
+        spin = clamp(pointer.vx * TURN, -6, 6);
+      }
       calm = 0;
     }
     // Touch has no hover, so the reticle leaves with the finger.
@@ -856,16 +962,25 @@ export function createEustoma(options: Options): Eustoma | null {
   stage.addEventListener('pointerup', onPointerUp);
   stage.addEventListener('pointercancel', onPointerCancel);
   stage.addEventListener('pointerleave', onPointerLeave);
+  stage.addEventListener('wheel', onWheel, { passive: false });
   document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
   resize();
   schedule();
+  const welcomeTimer = still
+    ? 0
+    : window.setTimeout(() => {
+        if (destroyed || lost) return;
+        const [bx, by] = project(BLOOM);
+        ripple(bx, by, 0.65);
+      }, 420);
 
   return {
     destroy() {
       destroyed = true;
+      if (welcomeTimer) window.clearTimeout(welcomeTimer);
       if (request) cancelAnimationFrame(request);
       resizeObserver.disconnect();
       intersection.disconnect();
@@ -874,6 +989,7 @@ export function createEustoma(options: Options): Eustoma | null {
       stage.removeEventListener('pointerup', onPointerUp);
       stage.removeEventListener('pointercancel', onPointerCancel);
       stage.removeEventListener('pointerleave', onPointerLeave);
+      stage.removeEventListener('wheel', onWheel);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);

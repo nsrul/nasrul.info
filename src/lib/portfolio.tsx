@@ -17,6 +17,8 @@ export type Project = {
   alt: string;
   copy: ReactNode[];
   poster?: string;
+  role?: string;
+  tier?: 'archive' | 'feature' | 'lead';
   title: string;
   video?: string;
   webm?: string;
@@ -27,13 +29,13 @@ export const projects: Project[] = [
   {
     alt: 'Regulaido wordmark above three document cards labelled Reviews, Evidence and Drafts, closing on the line Every claim, sourced',
     copy: [
-      <p key="body">
+      <p key="body-1">
         Regulaido is an agentic platform for medical writing from Pharos Labs.
         Specialist agents handle systematic reviews, document research,
         drafting, and review, while an orchestrator routes each request and
         keeps the evidence traceable from source to final document.
       </p>,
-      <p key="body">
+      <p key="body-2">
         I worked as an AI Engineer across the agentic workflows and the product
         around them: building agent flows, shipping frontend components, and
         fixing bugs throughout the interface medical writers use every day.
@@ -42,9 +44,10 @@ export const projects: Project[] = [
         Learn more about the product{' '}
         <A href="https://pharos-labs.com/regulaido">here</A>.
       </p>,
-      <p key="role">My Role: AI Engineer at Pharos Labs.</p>,
     ],
     poster: '/static/images/work/regulaido.jpg',
+    role: 'AI Engineer · Pharos Labs',
+    tier: 'lead',
     title: 'Regulaido by Pharos Labs',
     video: '/static/images/work/regulaido.mp4',
     year: '2026',
@@ -63,9 +66,10 @@ export const projects: Project[] = [
         The <A href="https://github.com/nsrul/fleet">Fleet repository</A> has
         the release and the architecture.
       </p>,
-      <p key="role">My Role: Product and engineering.</p>,
     ],
     poster: '/static/images/work/fleet.jpg',
+    role: 'Product & Engineering',
+    tier: 'lead',
     title: 'Fleet',
     year: '2026',
   },
@@ -82,9 +86,10 @@ export const projects: Project[] = [
         The <A href="https://github.com/nsrul/tally">Tally repository</A> has
         the app and the gateway connector.
       </p>,
-      <p key="role">My Role: Product and engineering.</p>,
     ],
     poster: '/static/images/work/tally.jpg',
+    role: 'Product & Engineering',
+    tier: 'feature',
     title: 'Tally',
     video: '/static/images/work/tally.mp4',
     year: '2026',
@@ -102,9 +107,10 @@ export const projects: Project[] = [
         <A href="https://mldrills.com">MLdrills</A> is live and still in
         development.
       </p>,
-      <p key="role">My Role: Product and engineering.</p>,
     ],
     poster: '/static/images/work/mldrills.png',
+    role: 'Product & Engineering',
+    tier: 'feature',
     title: 'MLdrills',
     video: '/static/images/work/mldrills.mp4',
     year: '2026',
@@ -121,9 +127,9 @@ export const projects: Project[] = [
       <p key="link">
         The public product is <A href="https://syntwin.ai">SynTwin</A>.
       </p>,
-      <p key="role">My Role: AI Engineer.</p>,
     ],
     poster: '/static/images/work/syntwin.png',
+    role: 'AI Engineer',
     title: 'SynTwin',
     year: '2026',
   },
@@ -142,6 +148,7 @@ export const projects: Project[] = [
       </p>,
     ],
     poster: '/static/images/work/mirage.png',
+    role: 'Open Source',
     title: 'Mirage by Strukto.ai',
     year: '2026',
   },
@@ -157,9 +164,9 @@ export const projects: Project[] = [
         You can try the{' '}
         <A href="https://acla.nasrul.info">ACL Anthology Search demo</A>.
       </p>,
-      <p key="role">My Role: Course project.</p>,
     ],
     poster: '/static/images/work/acl-anthology.jpg',
+    role: 'Course Project',
     title: 'ACL Anthology Search',
     year: '2026',
   },
@@ -179,9 +186,9 @@ export const projects: Project[] = [
         </A>
         .
       </p>,
-      <p key="role">My Role: Course project.</p>,
     ],
     poster: '/static/images/work/nicheformer.jpg',
+    role: 'Course Project',
     title: 'Federated Nicheformer',
     year: '2026',
   },
@@ -201,9 +208,9 @@ export const projects: Project[] = [
         </A>
         .
       </p>,
-      <p key="role">My Role: Course project.</p>,
     ],
     poster: '/static/images/work/bioacoustic.jpg',
+    role: 'Course Project',
     title: 'Bioacoustic Sound Classification',
     year: '2026',
   },
@@ -219,9 +226,9 @@ export const projects: Project[] = [
       <p key="link">
         Check it out <A href="https://2025.nasrul.info">here</A>.
       </p>,
-      <p key="role">My Role: Design and engineering.</p>,
     ],
     poster: '/static/images/work/nasrul-info.jpg',
+    role: 'Design & Engineering',
     title: 'nasrul.info',
     year: '2025',
   },
@@ -236,9 +243,9 @@ export const projects: Project[] = [
       <p key="link">
         The public site is <A href="https://pettoo.de">Pettoo</A>.
       </p>,
-      <p key="role">My Role: Software engineer.</p>,
     ],
     poster: '/static/images/work/pettoo.jpg',
+    role: 'Software Engineer',
     title: 'Pettoo',
     year: '2025',
   },
@@ -255,9 +262,9 @@ export const projects: Project[] = [
         The <A href="https://github.com/nsrul/mytorch">MyTorch repository</A> is
         a teaching reference, not a training package.
       </p>,
-      <p key="role">My Role: Product and engineering.</p>,
     ],
     poster: '/static/images/work/mytorch.jpg',
+    role: 'Product & Engineering',
     title: 'MyTorch',
     year: '2025',
   },
@@ -275,9 +282,9 @@ export const projects: Project[] = [
         The <A href="https://dats.ltdemos.informatik.uni-hamburg.de">demo</A>{' '}
         runs on the university host.
       </p>,
-      <p key="role">My Role: Research Assistant.</p>,
     ],
     poster: '/static/images/work/dats.jpg',
+    role: 'Research Assistant',
     title: 'Discourse Analysis Tool Suite',
     video: '/static/images/work/dats.mp4',
     year: '2025',
@@ -300,6 +307,7 @@ export const contributions: Project[] = [
       </p>,
     ],
     poster: '/static/images/work/mirage.png',
+    role: 'Open Source · Strukto.ai',
     title: 'Mirage by Strukto.ai',
     year: '2026',
   },
@@ -319,6 +327,7 @@ export const contributions: Project[] = [
       </p>,
     ],
     poster: '/static/images/work/dats.jpg',
+    role: 'Language Technology Lab',
     title: 'Discourse Analysis Tool Suite',
     video: '/static/images/work/dats.mp4',
     year: '2025',

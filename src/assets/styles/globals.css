@@ -10,7 +10,7 @@
   --font-mono: 'SF Mono', Consolas, 'Liberation Mono', ui-monospace, monospace;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
-  --color-paper: #ffffff;
+  --color-paper: #f5f1ea;
 }
 
 @layer base {
@@ -31,7 +31,7 @@
   }
 
   .dark body {
-    @apply bg-neutral-950;
+    background: #141312;
   }
 
   ::selection {

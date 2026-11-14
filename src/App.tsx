@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 function PortfolioThemeColor() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
-    const color = resolvedTheme === 'dark' ? '#242220' : '#f6f6f6';
+    const color = resolvedTheme === 'dark' ? '#141312' : '#f5f1ea';
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', color);
     });
