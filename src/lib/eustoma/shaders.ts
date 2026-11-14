@@ -184,15 +184,19 @@ void main() {
   c *= 0.96 + 0.04 * sin(v_uv.y * u_size.y * 3.14159265);
   vec3 dark = 1.0 - (1.0 - u_paper) * (1.0 - clamp(c, 0.0, 1.0));
 
-  vec3 chroma = letters + glow * 0.15;
-  bool green = chroma.g > chroma.r * 1.25 && chroma.g > chroma.b * 0.9;
-  vec3 pigment = green ? vec3(0.06, 0.31, 0.24) : vec3(0.36, 0.18, 0.53);
-  float coverage = clamp(
-    max(letters.r, max(letters.g, letters.b)) * 1.75 + max(glow.r, max(glow.g, glow.b)) * 0.18,
-    0.0,
-    1.0
-  );
-  vec3 light = mix(u_paper, pigment, coverage * ground);
+  // On paper the glyphs absorb rather than emit: the multiply counterpart of
+  // the screen blend above. Ink density rises with brightness on a curve that
+  // never clips, then eases off so lit faces print paler than the shadowed
+  // ones, as they would in a drawing. Each glyph's own hue sets which
+  // channels its ink absorbs, so shading and petal edges survive as shifts in
+  // pigment instead of collapsing into two flat colours.
+  vec3 src = (letters + glow * 0.2) * ground;
+  src *= 0.96 + 0.04 * sin(v_uv.y * u_size.y * 3.14159265);
+  float lum = max(src.r, max(src.g, src.b));
+  vec3 hue = src / max(lum, 1e-4);
+  float density = (1.0 - exp(-lum * 4.0)) * (1.0 - 0.35 * smoothstep(0.45, 1.0, lum));
+  vec3 absorb = density * (0.5 + 0.9 * (1.0 - hue));
+  vec3 light = u_paper * clamp(1.0 - absorb, 0.0, 1.0);
   frag = vec4(mix(dark, light, u_lightMode), 1.0);
 }
 `;
