@@ -1,0 +1,2 @@
+export const v2InterfaceCopy =
+  "Nasrul Huda is an AI/ML engineer in Hamburg. He works at Pharos Labs and is pursuing a Master’s in Data Science and AI at Universität Hamburg. Alongside his studies he has worked as a research assistant at the university. Previously an AI engineer at SynTwin. Work includes Regulaido, Fleet, Tally, MLdrills, SynTwin, Mirage, ACL Anthology Search, Federated Nicheformer, bioacoustics, nasrul.info, Pettoo, MyTorch, and the Discourse Analysis Tool Suite. Contact hi@nasrul.info.";

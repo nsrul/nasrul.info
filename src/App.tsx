@@ -1,6 +1,7 @@
 import '@/assets/styles/portfolio.css';
 import AnalyticsTracker from '@components/AnalyticsTracker';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { useEffect } from 'react';
 
@@ -10,6 +11,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {children}
       <PortfolioThemeColor />
       <Analytics />
+      <SpeedInsights />
       <AnalyticsTracker />
     </div>
   );
