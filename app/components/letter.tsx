@@ -140,11 +140,17 @@ export function Letter() {
         <header className="mast">
           <h1>
             <span className="sr-only">Nasrul Huda</span>
-            <Ink text="Nasrul Huda" rem={2.4} sign animate speed={0.85} seed="name" />
+            <Ink text="Nasrul Huda" rem={2.4} sign animate speed={2} seed="name" />
           </h1>
           <nav className="socials" aria-label="Social">
             {socials.map((item) => (
-              <a key={item.href} className="social" href={item.href} target="_blank" rel="noreferrer">
+              <a
+                key={item.href}
+                className={item.name === "X" ? "social social-x" : "social"}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <span className="sr-only">{item.name}</span>
                 <item.Mark />
               </a>

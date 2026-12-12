@@ -1354,12 +1354,12 @@ html.dark .brand { color: #f3f1ec; }
 
 html:has(.letter),
 body:has(.letter) {
-  background: #f2f2f2;
+  background: #e4e4e4;
 }
 
 .letter {
   min-height: 100svh;
-  background: #f2f2f2;
+  background: #e4e4e4;
   color: #171717;
   padding: clamp(1.5rem, 4vh, 2.75rem) clamp(1.1rem, 4vw, 2.5rem) 2.75rem;
 }
@@ -1367,6 +1367,7 @@ body:has(.letter) {
 .letter-sheet {
   width: min(100%, 210mm);
   margin-inline: auto;
+  background: #f2f2f2;
 }
 
 .letter h1,
@@ -1393,7 +1394,7 @@ body:has(.letter) {
 .letter .socials {
   display: flex;
   flex: none;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.7rem;
   margin-top: 0.35rem;
 }
@@ -1404,6 +1405,10 @@ body:has(.letter) {
   color: #171717;
   text-decoration: none;
   border-radius: 2px;
+}
+
+.letter .social-x {
+  height: 1.95rem;
 }
 
 .letter .social svg {
@@ -1418,15 +1423,15 @@ body:has(.letter) {
 }
 
 .letter .about {
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.4rem;
 }
 
 .letter .about h2 {
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.4rem;
 }
 
 .letter .about .bio {
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.55rem;
 }
 
 .letter .about-links {
@@ -1437,11 +1442,11 @@ body:has(.letter) {
 }
 
 .letter .works + .works {
-  margin-top: 1.15rem;
+  margin-top: 1.4rem;
 }
 
 .letter .works h2 {
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.4rem;
 }
 
 .letter .works ul {
@@ -1449,7 +1454,7 @@ body:has(.letter) {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.7rem;
 }
 
 .letter .works li {
@@ -1460,7 +1465,8 @@ body:has(.letter) {
 }
 
 .letter .works li p {
-  margin: 0 0 0.42rem;
+  margin: 0;
+  line-height: 0;
 }
 
 .letter .about h2,
@@ -1488,7 +1494,7 @@ body:has(.letter) {
   grid-template-columns: minmax(9rem, 38%) minmax(0, 1fr);
   align-items: end;
   column-gap: 1.25rem;
-  margin-top: 1.15rem;
+  margin-top: 1.4rem;
 }
 
 @media (max-width: 640px) {
@@ -1499,26 +1505,34 @@ body:has(.letter) {
 }
 
 .letter .updated {
-  margin-top: 1.15rem;
+  margin-top: 0.9rem;
 }
 
 .letter .pen {
   display: block;
   max-width: 100%;
+  line-height: 0;
 }
 
 .letter .pen-inline {
   display: inline-block;
   vertical-align: bottom;
+  max-width: 100%;
 }
 
-.letter .pen {
-  position: relative;
-  margin-block: -0.32em;
+.letter .pen.is-cropped {
+  overflow: hidden;
+  width: calc(var(--full-w) - var(--crop-left) - var(--crop-right));
+  height: calc(var(--full-h) - var(--crop-top) - var(--crop-bottom));
+  max-width: 100%;
 }
 
-.letter .pen-sign {
-  margin-block: -0.28em -0.05em;
+.letter .pen.is-cropped canvas {
+  width: var(--full-w) !important;
+  height: var(--full-h) !important;
+  max-width: none !important;
+  margin-left: calc(var(--crop-left) * -1);
+  margin-top: calc(var(--crop-top) * -1);
 }
 
 .letter .ink-link {
@@ -1526,7 +1540,7 @@ body:has(.letter) {
   max-width: 100%;
   color: #171717;
   text-decoration: none;
-  padding-block: 0.15rem;
+  padding-block: 0;
   border-radius: 2px;
 }
 
