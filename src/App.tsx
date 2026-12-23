@@ -1,5 +1,6 @@
 import '@/assets/styles/portfolio.css';
 import AnalyticsTracker from '@components/AnalyticsTracker';
+import CursorReadout from '@components/CursorReadout';
 import { Analytics } from '@vercel/analytics/react';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { useEffect } from 'react';
@@ -8,6 +9,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="portfolio-shell">
       {children}
+      <CursorReadout />
       <PortfolioThemeColor />
       <Analytics />
       <AnalyticsTracker />

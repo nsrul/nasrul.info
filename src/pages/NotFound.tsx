@@ -1,11 +1,10 @@
-import IdentityPane, { SectionNav } from '@components/IdentityPane';
+import { SiteChrome } from '@components/IdentityPane';
 import { Link } from '@tanstack/react-router';
 
 export default function NotFound() {
   return (
     <div className="portfolio">
-      <IdentityPane />
-      <SectionNav current={null} />
+      <SiteChrome current={null} />
       <main aria-label="Not found" className="pane-b">
         <p className="lede">
           The page you&apos;re looking for doesn&apos;t exist.

@@ -76,11 +76,8 @@ html.dark:has(.portfolio-shell) body {
   --fs: clamp(0.9375rem, min(1.56vw, 1.66dvh), 1.1875rem);
 
   display: grid;
-  grid-template-areas: 'identity main nav';
-  grid-template-columns:
-    clamp(15rem, 23.5%, 22rem)
-    minmax(0, 1fr)
-    calc(var(--nav-w) + var(--pad));
+  grid-template-areas: 'main nav';
+  grid-template-columns: minmax(0, 1fr) calc(var(--nav-w) + var(--pad));
   height: 100%;
   overflow: hidden;
   background: var(--paper);
@@ -112,65 +109,61 @@ html.dark .portfolio {
   --focus: #9db6f2;
 }
 
-.portfolio .pane-a,
+/* The content pane runs under the corner links so the scrollbar sits on the
+   window edge. Right padding keeps the text clear of those links. */
 .portfolio .pane-b {
+  grid-column: 1 / -1;
+  grid-row: 1;
   min-height: 0;
   padding: var(--pad);
+  padding-right: calc(var(--nav-w) + var(--pad) * 2.35);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.portfolio .pane-a {
-  position: relative;
-  grid-area: identity;
+.portfolio .pane-b:has(.about) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-right: var(--pad);
 }
 
-/* Content panes extend to the right window edge so scrolling works everywhere
-   and the scrollbar sits at the viewport border, while right padding keeps
-   clear of the pinned top-right section links. */
-.portfolio .pane-b {
-  grid-column: main-start / nav-end;
-  grid-row: 1;
-  padding-right: calc(var(--nav-w) + var(--pad) * 2.35);
+.portfolio .about {
+  width: min(22rem, 100%);
+  margin-inline: auto;
 }
 
-.portfolio .pane-a,
+.portfolio .about h1 {
+  margin-bottom: 1em;
+}
+
 .portfolio .pane-b,
 .portfolio .photo-strip {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
 }
 
-.portfolio .pane-a::-webkit-scrollbar,
 .portfolio .pane-b::-webkit-scrollbar,
 .portfolio .photo-strip::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.portfolio .pane-a::-webkit-scrollbar-track,
 .portfolio .pane-b::-webkit-scrollbar-track,
 .portfolio .photo-strip::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.portfolio .pane-a::-webkit-scrollbar-thumb,
 .portfolio .pane-b::-webkit-scrollbar-thumb,
 .portfolio .photo-strip::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
-.portfolio .pane-a::-webkit-scrollbar-button,
 .portfolio .pane-b::-webkit-scrollbar-button,
 .portfolio .photo-strip::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
-}
-
-.portfolio .pane-a h1 {
-  margin-bottom: 1em;
-  padding-right: 1.8em;
 }
 
 .portfolio h1,
@@ -192,11 +185,11 @@ html.dark .portfolio {
   text-wrap: pretty;
 }
 
-.portfolio .pane-a p {
+.portfolio .about p {
   margin-bottom: 1em;
 }
 
-.portfolio .pane-a .pane-meta {
+.portfolio .about .pane-meta {
   margin-top: 0.2em;
   margin-bottom: 1.1em;
   color: var(--ink-muted);
@@ -271,15 +264,26 @@ html.dark .portfolio p a {
   text-decoration-color: var(--link);
 }
 
-/* The section links sit in the top-right corner, right-aligned. */
-.portfolio .site-nav {
+/* Theme control and section links sit in the top-right corner, right-aligned. */
+.portfolio .site-corner {
   position: relative;
   z-index: 2;
   grid-area: nav;
   align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45em;
   padding: var(--pad) var(--pad) 0 0;
-  text-align: right;
   pointer-events: none;
+}
+
+.portfolio .site-corner > * {
+  pointer-events: auto;
+}
+
+.portfolio .site-nav {
+  text-align: right;
 }
 
 .portfolio nav ul {
@@ -337,9 +341,7 @@ html.dark .portfolio p a {
 }
 
 .portfolio .theme-toggle {
-  position: absolute;
-  top: calc(var(--pad) + 0.05em);
-  right: var(--pad);
+  position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
@@ -1121,107 +1123,34 @@ html.dark .portfolio .media video {
   filter: brightness(0.95);
 }
 
-/* About: the artwork fills the space right of the bio and runs under the
-   section links. It paints the page's own paper, so it has no edge. */
-.portfolio .pane-canvas {
-  position: relative;
-  grid-column: main-start / nav-end;
-  grid-row: 1;
-  padding: 0;
-  overflow: hidden;
-}
-
-.portfolio .eustoma {
-  --art-text: #4c4156;
-  --art-focus: #7743ad;
-  --art-inset: max(var(--pad), 20px);
-
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  background: var(--paper);
-  color: var(--art-text);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-}
-
-html.dark .portfolio .eustoma {
-  --art-text: #c2bccb;
-  --art-focus: #c8a8f4;
-}
-
-.portfolio .eustoma p {
+/* The flower's X/Y annotation, now pinned to the pointer on every page. */
+.cursor-readout {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
   margin: 0;
-  color: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-}
-
-.portfolio .eustoma-stage {
-  position: absolute;
-  inset: 0;
-  cursor: crosshair;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.portfolio .eustoma-stage[data-dragging] {
-  cursor: grabbing;
-}
-
-.portfolio .eustoma-stage:focus {
-  outline: none;
-}
-
-.portfolio .eustoma-stage:focus-visible {
-  outline: 1px solid var(--art-focus);
-  outline-offset: -10px;
-}
-
-.portfolio .eustoma-flower,
-.portfolio .eustoma-annotations {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  visibility: hidden;
   pointer-events: none;
+  color: rgba(78, 66, 94, 0.84);
+  font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
 }
 
-.portfolio .eustoma-caption {
-  position: absolute;
-  bottom: calc(var(--art-inset) + env(safe-area-inset-bottom));
-  left: var(--art-inset);
-  pointer-events: none;
+html.dark .cursor-readout {
+  color: rgba(214, 208, 222, 0.86);
 }
 
-.portfolio .eustoma-hint {
-  opacity: 0.65;
-  transition: opacity 500ms ease-out;
-}
-
-.portfolio .eustoma-hint.is-hidden {
-  opacity: 0;
-}
-
-
-
-.portfolio .eustoma-message {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  padding: 32px;
-  color: var(--art-text);
-  font-size: 12px;
-  line-height: 1.8;
-  text-align: center;
-  text-transform: none;
+@media (hover: none), (pointer: coarse) {
+  .cursor-readout {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -1236,17 +1165,16 @@ html.dark .portfolio .eustoma {
     overflow: visible;
   }
 
-  .portfolio .pane-a,
   .portfolio .pane-b {
     display: block;
     height: auto;
-    padding: 16px;
+    min-height: 100dvh;
+    padding: 8px 16px 16px;
     overflow: visible;
   }
 
-  .portfolio .pane-b {
-    min-height: 100dvh;
-    padding-top: 8px;
+  .portfolio .pane-b:has(.about) {
+    min-height: 0;
   }
 
   .portfolio .pane-b:has(.photo-viewer) {
@@ -1254,32 +1182,10 @@ html.dark .portfolio .eustoma {
     overflow: visible;
   }
 
-  .portfolio .site-nav {
+  .portfolio .site-corner {
     padding: 4px 16px 12px;
     pointer-events: auto;
   }
-
-  .portfolio .pane-canvas {
-    height: min(100svh, 150vw);
-    min-height: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  /* Leave vertical swipes to the page so the flower never traps scrolling. */
-  .portfolio .eustoma-stage {
-    touch-action: pan-y;
-  }
-
-  /* The canvas is short here, so the labels move to the open paper above
-     the blossoms instead of sitting on the stems. */
-  .portfolio .eustoma-caption {
-    top: 16px;
-    bottom: auto;
-    left: 16px;
-  }
-
-
 
   .portfolio .photo-viewer {
     height: 100dvh;
@@ -1287,12 +1193,6 @@ html.dark .portfolio .eustoma {
 
   .portfolio .photo-stage {
     min-height: 50dvh;
-  }
-}
-
-@media (max-width: 640px) {
-  .portfolio .eustoma-hint {
-    display: none;
   }
 }
 

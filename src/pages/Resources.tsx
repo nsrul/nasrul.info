@@ -1,7 +1,4 @@
-import IdentityPane, {
-  SectionNav,
-  usePaneKeyboard,
-} from '@components/IdentityPane';
+import { SiteChrome, usePaneKeyboard } from '@components/IdentityPane';
 import { resources, type Resource } from '@data/resources';
 import { useRef, useState } from 'react';
 
@@ -59,8 +56,7 @@ export default function Resources() {
 
   return (
     <div className="portfolio">
-      <IdentityPane />
-      <SectionNav current={null} />
+      <SiteChrome current={null} />
       <main aria-label="Resources" className="pane-b" ref={paneRef}>
         <div className="resource-board">
           <header className="resources-header">
