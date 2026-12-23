@@ -40,7 +40,7 @@ export function usePaneKeyboard(paneRef: RefObject<HTMLElement | null>) {
       if (target.closest('input, textarea, select, [contenteditable="true"]'))
         return;
 
-      const scroller = target.closest('.pane-a, .pane-b') ?? pane;
+      const scroller = target.closest('.pane-b') ?? pane;
       if (!(scroller instanceof HTMLElement)) return;
 
       const page = scroller.clientHeight * 0.85;
@@ -66,7 +66,7 @@ export function usePaneKeyboard(paneRef: RefObject<HTMLElement | null>) {
   }, [paneRef]);
 }
 
-// The section links sit in the page's top-right corner, apart from the bio.
+// The section links and the theme control sit in the page's top-right corner.
 export const SectionNav = forwardRef<
   HTMLElement,
   { current: PanelId | null }
@@ -90,10 +90,18 @@ export const SectionNav = forwardRef<
 });
 SectionNav.displayName = 'SectionNav';
 
-export default function IdentityPane() {
+export function SiteChrome({ current }: { current: PanelId | null }) {
   return (
-    <aside className="pane-a">
+    <div className="site-corner">
       <ThemeSwitch />
+      <SectionNav current={current} />
+    </div>
+  );
+}
+
+export function AboutColumn() {
+  return (
+    <div className="about">
       <h1>
         <a href="/">Nasrul Huda</a>
       </h1>
@@ -149,7 +157,7 @@ export default function IdentityPane() {
       ) : (
         <div aria-hidden className="portrait" />
       )}
-    </aside>
+    </div>
   );
 }
 
