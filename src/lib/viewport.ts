@@ -4,7 +4,6 @@ export function syncViewport() {
   const phone = 660
   const tablet = 900
   const innerW = window.innerWidth || 0
-  const innerH = window.innerHeight || 0
   const outerW = window.outerWidth || 0
   const dpr = window.devicePixelRatio || 1
   const monitors = [1, 1.25, 1.5, 2, 2.5, 3]
