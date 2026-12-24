@@ -38,6 +38,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# rewritten from the latest git commit when the portfolio dev server or build starts
+/src/lib/updated.ts
+
 # typescript
 *.tsbuildinfo
 

@@ -12,7 +12,7 @@ export const Route = createFileRoute('/')({
       {
         as: 'font',
         crossOrigin: 'anonymous',
-        href: '/static/fonts/instrument-sans-latin.woff2',
+        href: '/static/fonts/InterVariable.woff2',
         rel: 'preload',
         type: 'font/woff2',
       },

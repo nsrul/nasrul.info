@@ -1,3 +1,4 @@
+import { viewportBoot } from '../lib/viewport';
 import { AppProviders, AppShell } from '../App';
 import appCss from '../assets/styles/globals.css?url';
 import portfolioCss from '../assets/styles/portfolio.css?url';
@@ -64,6 +65,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: viewportBoot }} />
         <HeadContent />
       </head>
       <body>

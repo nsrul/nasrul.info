@@ -1,9 +1,18 @@
 import type { ReactNode } from 'react';
 
-function A({ children, href }: { children: ReactNode; href: string }) {
+export function A({
+  children,
+  href,
+  icon,
+}: {
+  children: ReactNode;
+  href: string;
+  icon?: ReactNode;
+}) {
   return (
     <a href={href} rel="noreferrer">
-      {children}
+      {icon ? <span className="link-icon">{icon}</span> : null}
+      {icon ? <span className="link-text">{children}</span> : children}
     </a>
   );
 }

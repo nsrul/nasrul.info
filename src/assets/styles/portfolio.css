@@ -1,65 +1,69 @@
 @font-face {
-  font-family: 'Instrument Sans';
+  font-family: InterVariable;
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/static/fonts/instrument-sans-latin.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Instrument Sans';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('/static/fonts/instrument-sans-latin-ext.woff2') format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url('/static/fonts/InterVariable.woff2') format('woff2');
 }
 
 html:has(.portfolio-shell),
 html:has(.portfolio-shell) body {
   --paper: #f5f1ea;
-  --ink: #1e1c19;
+  --ink: #0a1317;
   max-height: none;
   background: var(--paper);
   color: var(--ink);
   color-scheme: light;
   font-size: 100%;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 html.dark:has(.portfolio-shell),
 html.dark:has(.portfolio-shell) body {
   --paper: #141312;
-  --ink: #ebe6dc;
+  --ink: #e3e1e0;
   color-scheme: dark;
 }
 
-@media (min-width: 901px) {
-  html:has(.portfolio-shell),
-  html:has(.portfolio-shell) body {
-    height: 100dvh;
-    overflow: hidden;
-  }
+html[data-viewport='desk']:has(.portfolio-shell),
+html[data-viewport='desk']:has(.portfolio-shell) body {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Counter-scale so Cmd +/- keeps the desktop composition until 200%. */
+html[data-zoomed='true']:has(.portfolio-shell),
+html[data-zoomed='true']:has(.portfolio-shell) body {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html[data-zoomed='true'] .portfolio-shell {
+  position: relative;
+  width: calc(100% * var(--zoom));
+  height: calc(100dvh * var(--zoom));
+  transform: scale(calc(1 / var(--zoom)));
+  transform-origin: top left;
+}
+
+html[data-zoomed='true'] .portfolio .theme-toggle,
+html[data-zoomed='true'] .portfolio .about .pane-meta {
+  position: absolute;
 }
 
 .portfolio-shell {
   height: 100dvh;
   overflow: hidden;
   background: var(--paper, #f5f1ea);
-  color: var(--ink, #1e1c19);
+  color: var(--ink, #0a1317);
 }
 
 .portfolio {
   --paper: #f5f1ea;
-  --ink: #1e1c19;
-  --ink-body: #34302b;
-  --ink-muted: color-mix(in srgb, var(--ink) 56%, transparent);
+  --ink: #0a1317;
+  --ink-body: #0a1317;
+  --ink-muted: #0a1317;
   --rule: color-mix(in srgb, var(--ink) 12%, transparent);
   --frame-outline: oklch(0 0 0 / 0.09);
   --link: #2250cc;
@@ -68,12 +72,12 @@ html.dark:has(.portfolio-shell) body {
   --name-highlight: #f3dfea;
   --media-placeholder: #e8e2d7;
   --focus: #2250cc;
-  --pad: clamp(18px, 1.95vw, 32px);
-  --nav-w: 8.4em;
-  --mono:
-    ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas,
-    'Liberation Mono', monospace;
-  --fs: clamp(0.9375rem, min(1.56vw, 1.66dvh), 1.1875rem);
+  --pad: 24px;
+  --nav-w: 11.25rem;
+  --mono: InterVariable, Inter, sans-serif;
+  --fs: 19px;
+  --gap: 2rem;
+  --gap-tight: 1.75rem;
 
   display: grid;
   grid-template-areas: 'main nav';
@@ -82,23 +86,31 @@ html.dark:has(.portfolio-shell) body {
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
-  font-family:
-    'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: Inter, sans-serif;
+  font-feature-settings:
+    'liga' 1,
+    'calt' 1;
   font-size: var(--fs);
   font-weight: 400;
   font-style: normal;
   letter-spacing: 0;
-  line-height: 1.42;
+  line-height: 24px;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
   cursor: auto;
 }
 
+@supports (font-variation-settings: normal) {
+  .portfolio {
+    font-family: InterVariable, sans-serif;
+  }
+}
+
 html.dark .portfolio {
   --paper: #141312;
-  --ink: #ebe6dc;
-  --ink-body: #c8c2b7;
-  --ink-muted: color-mix(in srgb, var(--ink) 55%, transparent);
+  --ink: #e3e1e0;
+  --ink-body: #e3e1e0;
+  --ink-muted: #e3e1e0;
   --rule: color-mix(in srgb, var(--ink) 12%, transparent);
   --frame-outline: oklch(1 0 0 / 0.11);
   --link: #9db6f2;
@@ -123,14 +135,16 @@ html.dark .portfolio {
 
 .portfolio .pane-b:has(.about) {
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-right: var(--pad);
+  padding: var(--pad);
 }
 
 .portfolio .about {
-  width: min(22rem, 100%);
-  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 22rem);
+  column-gap: var(--gap);
+  align-items: start;
+  width: min(46rem, calc(100% - 2 * var(--nav-w)));
+  margin: auto;
 }
 
 .portfolio .about h1 {
@@ -190,16 +204,19 @@ html.dark .portfolio {
 }
 
 .portfolio .about .pane-meta {
-  margin-top: 0.2em;
-  margin-bottom: 1.1em;
-  color: var(--ink-muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+  position: fixed;
+  right: var(--pad);
+  bottom: var(--pad);
+  z-index: 2;
+  margin: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: right;
+  text-transform: none;
 }
 
 .portfolio a {
@@ -209,23 +226,26 @@ html.dark .portfolio {
   text-underline-offset: 0.18em;
 }
 
-.portfolio h1 a {
-  color: var(--name);
-  background-color: var(--name-highlight);
-  text-decoration: none;
-  font-style: italic;
-  font-weight: 600;
-  line-height: 1.25;
-  padding: 0.03em 0.16em;
-  border-radius: 0.14em;
-  transition:
-    color 130ms ease,
-    background-color 130ms ease;
-}
-
+.portfolio h1 a,
 .portfolio h1 a:hover,
 .portfolio h1 a:active {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: var(--nav-w);
+  max-width: 100%;
+  min-height: 26px;
+  margin-left: -10px;
+  padding: 3px 10px;
+  border-radius: 0;
+  text-align: left;
+  color: #fff;
+  background-color: #7c3aed;
   text-decoration: none;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
 }
 
 .portfolio mark {
@@ -257,6 +277,11 @@ html.dark .portfolio p a {
   background-color: color-mix(in srgb, var(--ink) 10.5%, transparent);
 }
 
+html.dark .portfolio p a:hover,
+html.dark .portfolio p a:active {
+  background-color: var(--link-highlight);
+}
+
 .portfolio p a:hover,
 .portfolio p a:active {
   color: var(--link);
@@ -264,7 +289,41 @@ html.dark .portfolio p a {
   text-decoration-color: var(--link);
 }
 
-/* Theme control and section links sit in the top-right corner, right-aligned. */
+.portfolio p a .link-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.32em;
+  line-height: 0;
+  vertical-align: -0.16em;
+}
+
+.portfolio p a .link-icon img,
+.portfolio p a .link-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.portfolio p a:has(.link-icon) {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.portfolio p a .link-text {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.portfolio p a:hover .link-text,
+.portfolio p a:active .link-text {
+  text-decoration-color: var(--link);
+}
+
+/* Section links sit in the top-right corner. The theme control is top-left. */
 .portfolio .site-corner {
   position: relative;
   z-index: 2;
@@ -283,6 +342,7 @@ html.dark .portfolio p a {
 }
 
 .portfolio .site-nav {
+  width: var(--nav-w);
   text-align: right;
 }
 
@@ -292,43 +352,74 @@ html.dark .portfolio p a {
   list-style: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 0.24em;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
   pointer-events: auto;
 }
 
 .portfolio nav li {
-  width: fit-content;
+  width: 100%;
 }
 
 .portfolio nav a {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
   min-height: 26px;
-  padding: 0.03em 0.24em;
-  margin-inline-end: -0.24em;
-  border-radius: 0.14em;
-  color: var(--ink-muted);
-  background: transparent;
+  padding: 3px 10px;
+  text-align: right;
+  margin: 0;
+  border-radius: 0;
+  color: #fff;
+  background: #2563eb;
   text-decoration: none;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.42;
-  transition:
-    color 120ms ease,
-    background-color 120ms ease;
+  font-family: inherit;
+  font-size: inherit;
+  font-style: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: 24px;
+}
+
+.portfolio nav a[data-section='meeting'] {
+  background: #2563eb;
+}
+
+.portfolio nav a[data-section='photography'] {
+  background: #0f766e;
+}
+
+.portfolio nav a[data-section='open-source'] {
+  background: #15803d;
+}
+
+.portfolio nav a[data-section='writing'] {
+  background: #c2410c;
+}
+
+.portfolio nav a[data-section='featured'] {
+  background: #be2f6e;
+}
+
+.portfolio nav a[data-section='about'] {
+  background: #7c3aed;
 }
 
 .portfolio nav a:hover,
-.portfolio nav a:active {
-  color: var(--name);
-  background-color: var(--name-highlight);
+.portfolio nav a:active,
+.portfolio nav a[aria-current='page'] {
+  color: #fff;
+  font-weight: inherit;
   text-decoration: none;
 }
 
-.portfolio nav a[aria-current='page'] {
-  color: var(--name);
-  background-color: var(--name-highlight);
-  font-weight: 600;
+.portfolio nav a:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
 }
 
 .portfolio a:focus {
@@ -341,8 +432,10 @@ html.dark .portfolio p a {
 }
 
 .portfolio .theme-toggle {
-  position: relative;
-  z-index: 1;
+  position: fixed;
+  top: var(--pad);
+  left: var(--pad);
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 1.45em;
@@ -399,10 +492,10 @@ html.dark .portfolio p a {
 .portfolio .portrait {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  margin-top: 1.1em;
+  aspect-ratio: 1 / 1;
+  margin-top: 0;
   object-fit: cover;
-  object-position: center 55%;
+  object-position: center 62%;
   background: var(--media-placeholder);
   border: 0;
   border-radius: 0;
@@ -424,9 +517,9 @@ html.dark .portfolio p a {
     'title year'
     'copy media';
   grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.82fr);
-  column-gap: clamp(1.35rem, 2.3vw, 2.5rem);
+  column-gap: var(--gap);
   align-items: start;
-  padding-block: clamp(1.6rem, 2.8vw, 2.6rem);
+  padding-block: var(--gap);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -442,22 +535,22 @@ html.dark .portfolio p a {
   grid-area: title;
   margin-bottom: 0.9rem;
   color: var(--ink);
-  font-size: 1.05em;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 400;
   font-style: normal;
-  line-height: 1.25;
-  letter-spacing: -0.014em;
+  line-height: 24px;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
 .portfolio .year,
 .portfolio .entry-meta {
-  color: var(--ink-muted);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1.45;
-  letter-spacing: 0.04em;
+  line-height: 24px;
+  letter-spacing: 0;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
@@ -486,14 +579,14 @@ html.dark .portfolio p a {
 .portfolio .feature-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(1.5rem, 2.4vw, 2.5rem);
+  column-gap: var(--gap);
   border-bottom: 1px solid var(--rule);
 }
 
 .portfolio .feature-card {
   position: relative;
   min-width: 0;
-  padding-block: clamp(1.6rem, 2.8vw, 2.5rem);
+  padding-block: var(--gap);
 }
 
 .portfolio .feature-card .media {
@@ -507,10 +600,10 @@ html.dark .portfolio p a {
 .portfolio .feature-card h2 {
   margin-bottom: 0.65rem;
   color: var(--ink);
-  font-size: 1.03em;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.012em;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
@@ -518,7 +611,7 @@ html.dark .portfolio p a {
 .portfolio .broadsheet-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: clamp(1.4rem, 2.1vw, 2.1rem);
+  column-gap: var(--gap-tight);
 }
 
 .portfolio .brief {
@@ -539,16 +632,17 @@ html.dark .portfolio p a {
 .portfolio .brief h3 {
   margin-bottom: 0.5rem;
   color: var(--ink);
-  font-size: 1em;
-  font-weight: 600;
-  line-height: 1.26;
-  letter-spacing: -0.01em;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
 .portfolio .brief .copy {
-  font-size: 0.94em;
-  line-height: 1.44;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
 }
 
 @container (min-width: 30.01rem) {
@@ -557,7 +651,7 @@ html.dark .portfolio p a {
     position: absolute;
     top: 1.4rem;
     bottom: 1.4rem;
-    left: calc(clamp(1.5rem, 2.4vw, 2.5rem) * -0.5);
+    left: calc(var(--gap) * -0.5);
     width: 1px;
     background: var(--rule);
   }
@@ -569,7 +663,7 @@ html.dark .portfolio p a {
     position: absolute;
     top: 1.3rem;
     bottom: 1.3rem;
-    left: calc(clamp(1.4rem, 2.1vw, 2.1rem) * -0.5);
+    left: calc(var(--gap-tight) * -0.5);
     width: 1px;
     background: var(--rule);
   }
@@ -593,7 +687,7 @@ html.dark .portfolio p a {
     position: absolute;
     top: 1.3rem;
     bottom: 1.3rem;
-    left: calc(clamp(1.4rem, 2.1vw, 2.1rem) * -0.5);
+    left: calc(var(--gap-tight) * -0.5);
     width: 1px;
     background: var(--rule);
   }
@@ -603,7 +697,7 @@ html.dark .portfolio p a {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(1.4rem, 2.1vw, 2.1rem);
+    column-gap: var(--gap-tight);
     align-items: start;
     border-bottom: 0;
   }
@@ -678,8 +772,10 @@ html.dark .portfolio p a {
 
 .portfolio .photo-viewer h2 {
   color: var(--ink);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
 }
 
 .portfolio .photo-meta {
@@ -687,10 +783,12 @@ html.dark .portfolio p a {
   justify-content: center;
   gap: 1.25em;
   margin-top: 0.25em;
-  color: var(--ink-muted);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
@@ -841,12 +939,12 @@ html.dark .portfolio p a {
   border: 0;
   border-radius: 0.16em;
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
+  line-height: 24px;
+  letter-spacing: 0;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -867,7 +965,7 @@ html.dark .portfolio p a {
 .portfolio .resource-filter[aria-pressed='true'] {
   color: var(--name);
   background-color: var(--name-highlight);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .portfolio .resource-filter:focus-visible {
@@ -876,13 +974,13 @@ html.dark .portfolio p a {
 }
 
 .portfolio .resource-filter-count {
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .portfolio .resources {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: clamp(1.4rem, 2.1vw, 2.1rem);
+  column-gap: var(--gap-tight);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -913,18 +1011,18 @@ html.dark .portfolio p a {
   gap: 0.38em;
   min-width: 0;
   margin-bottom: 0.55rem;
-  color: var(--ink-muted);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.03em;
+  line-height: 24px;
+  letter-spacing: 0;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
 .portfolio .resource-index {
-  opacity: 0.65;
+  opacity: 1;
 }
 
 .portfolio .resource-glyph {
@@ -968,7 +1066,7 @@ html.dark .portfolio .resource-glyph.is-favicon img {
 .portfolio .resource-origin {
   min-width: 0;
   text-transform: lowercase;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -980,12 +1078,16 @@ html.dark .portfolio .resource-glyph.is-favicon img {
 
 .portfolio .resource-heading {
   display: block;
-  line-height: 1.35;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
 }
 
 .portfolio .resources .resource-title {
   display: inline;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 24px;
   color: var(--ink);
   background-color: color-mix(in srgb, var(--ink) 7%, transparent);
   text-decoration-line: underline;
@@ -1018,11 +1120,12 @@ html.dark .portfolio .resources .resource-title {
   flex: none;
   margin-left: auto;
   padding-left: 0.35em;
-  color: var(--ink-muted);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 0.95em;
+  font-size: 19px;
   font-weight: 400;
-  opacity: 0.72;
+  line-height: 24px;
+  opacity: 1;
   text-decoration: none;
   transition:
     color 120ms ease,
@@ -1039,10 +1142,10 @@ html.dark .portfolio .resources .resource-title {
 .portfolio .resources .resource-desc {
   display: block;
   margin-top: 0.52em;
-  color: var(--ink-body);
-  font-size: 0.94em;
+  color: var(--ink);
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1.44;
+  line-height: 24px;
   text-wrap: pretty;
 }
 
@@ -1052,7 +1155,7 @@ html.dark .portfolio .resources .resource-title {
     position: absolute;
     top: 1.2rem;
     bottom: 1.2rem;
-    left: calc(clamp(1.4rem, 2.1vw, 2.1rem) * -0.5);
+    left: calc(var(--gap-tight) * -0.5);
     width: 1px;
     background: var(--rule);
   }
@@ -1073,7 +1176,7 @@ html.dark .portfolio .resources .resource-title {
     position: absolute;
     top: 1.2rem;
     bottom: 1.2rem;
-    left: calc(clamp(1.4rem, 2.1vw, 2.1rem) * -0.5);
+    left: calc(var(--gap-tight) * -0.5);
     width: 1px;
     background: var(--rule);
   }
@@ -1132,19 +1235,22 @@ html.dark .portfolio .media video {
   margin: 0;
   visibility: hidden;
   pointer-events: none;
-  color: rgba(78, 66, 94, 0.84);
-  font-family: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
-  font-size: 11px;
+  color: #0a1317;
+  font-family: InterVariable, Inter, sans-serif;
+  font-feature-settings:
+    'liga' 1,
+    'calt' 1;
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  line-height: 24px;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   user-select: none;
 }
 
 html.dark .cursor-readout {
-  color: rgba(214, 208, 222, 0.86);
+  color: #e3e1e0;
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -1153,58 +1259,65 @@ html.dark .cursor-readout {
   }
 }
 
-@media (max-width: 900px) {
-  .portfolio-shell {
-    height: auto;
-    overflow: visible;
-  }
-
-  .portfolio {
-    display: block;
-    height: auto;
-    overflow: visible;
-  }
-
-  .portfolio .pane-b {
-    display: block;
-    height: auto;
-    min-height: 100dvh;
-    padding: 8px 16px 16px;
-    overflow: visible;
-  }
-
-  .portfolio .pane-b:has(.about) {
-    min-height: 0;
-  }
-
-  .portfolio .pane-b:has(.photo-viewer) {
-    display: block;
-    overflow: visible;
-  }
-
-  .portfolio .site-corner {
-    padding: 4px 16px 12px;
-    pointer-events: auto;
-  }
-
-  .portfolio .photo-viewer {
-    height: 100dvh;
-  }
-
-  .portfolio .photo-stage {
-    min-height: 50dvh;
-  }
+html[data-viewport='phone'] .portfolio .about {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.25rem;
+  width: min(22rem, 100%);
 }
 
-/* Phone portrait and short landscape boost. */
-@media (max-aspect-ratio: 4/5) {
-  .portfolio {
-    --fs: clamp(0.9375rem, min(3.97824vw, 3.97824dvh), 1.15rem);
-  }
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio-shell {
+  height: auto;
+  overflow: visible;
 }
 
-@media (min-aspect-ratio: 2/3) and (max-height: 500px) {
-  .portfolio {
-    --fs: clamp(0.9375rem, min(5.11488vw, 5.11488dvh), 1.1875rem);
-  }
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio {
+  display: block;
+  height: auto;
+  overflow: visible;
 }
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio:has(.about) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .pane-b {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  padding: var(--pad);
+  overflow: visible;
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .pane-b:has(.about) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .about {
+  width: min(46rem, 100%);
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .pane-b:has(.photo-viewer) {
+  display: block;
+  overflow: visible;
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .site-corner {
+  align-self: stretch;
+  width: 100%;
+  padding: var(--pad);
+  pointer-events: auto;
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .photo-viewer {
+  height: 100dvh;
+}
+
+html:is([data-viewport='tablet'], [data-viewport='phone']) .portfolio .photo-stage {
+  min-height: 50dvh;
+}
+
+

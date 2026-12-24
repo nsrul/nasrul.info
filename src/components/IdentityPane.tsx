@@ -1,7 +1,33 @@
-import { portrait } from '@lib/portfolio';
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  Logo,
+  PhoneIcon,
+  ResumeIcon,
+  XIcon,
+} from '@components/LinkIcons';
+import { updatedISO } from '@lib/updated';
+import { A, portrait } from '@lib/portfolio';
 import { Link } from '@tanstack/react-router';
 import { useTheme } from 'next-themes';
 import { forwardRef, useEffect, useState, type RefObject } from 'react';
+
+function formatUpdated(iso: string) {
+  const [year, month, day] = iso.split('-').map(Number);
+  if (!year || !month || !day) return null;
+  const label = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+  return {
+    iso: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    label,
+  };
+}
+
+const updated = formatUpdated(updatedISO);
 
 const scrollKeys = new Set([
   'ArrowDown',
@@ -78,6 +104,7 @@ export const SectionNav = forwardRef<
           <li key={section.id}>
             <Link
               aria-current={current === section.id ? 'page' : undefined}
+              data-section={section.id}
               to={section.to}
             >
               {section.label}
@@ -92,65 +119,87 @@ SectionNav.displayName = 'SectionNav';
 
 export function SiteChrome({ current }: { current: PanelId | null }) {
   return (
-    <div className="site-corner">
+    <>
       <ThemeSwitch />
-      <SectionNav current={current} />
-    </div>
+      <div className="site-corner">
+        <SectionNav current={current} />
+      </div>
+    </>
   );
 }
 
 export function AboutColumn() {
   return (
     <div className="about">
-      <h1>
-        <a href="/">Nasrul Huda</a>
-      </h1>
-      <p>
-        I’m an AI/ML Engineer. I live in Hamburg, Germany. Currently, I work at{' '}
-        <a href="https://pharos-labs.com" rel="noreferrer">
-          Pharos Labs
-        </a>{' '}
-        and am pursuing a Master’s in Data Science and AI at{' '}
-        <a href="https://www.uni-hamburg.de/" rel="noreferrer">
-          Universität Hamburg
-        </a>
-        .
-      </p>
-      <p>
-        Alongside my studies, I've also worked as a Research Assistant at the
-        university. Previously, I was an AI Engineer at{' '}
-        <a href="https://syntwin.ai" rel="noreferrer">
-          SynTwin
-        </a>
-        .
-      </p>
-      <p>
-        Find me on{' '}
-        <a href="https://www.linkedin.com/in/nasrul-hudaa/" rel="noreferrer">
-          LinkedIn
-        </a>
-        ,{' '}
-        <a href="https://github.com/nsrul" rel="noreferrer">
-          GitHub
-        </a>
-        , or{' '}
-        <a href="https://x.com/nnasrrull" rel="noreferrer">
-          X
-        </a>
-        . You can also{' '}
-        <a href="https://resume.nasrul.info" rel="noreferrer">
-          view my résumé
-        </a>{' '}
-        or <a href="mailto:hi@nasrul.info">get in touch</a>.
-      </p>
-      <p className="pane-meta">
-        Updated <time dateTime="2026-11-01">1 Nov 2026</time>
-      </p>
+      <div className="about-copy">
+        <h1>
+          <a href="/">Nasrul Huda</a>
+        </h1>
+        <p>
+          I’m an AI/ML Engineer. I live in Hamburg, Germany. Currently, I work at{' '}
+          <A
+            href="https://pharos-labs.com"
+            icon={<Logo src="/static/images/logos/pharos.png" />}
+          >
+            Pharos Labs
+          </A>{' '}
+          and am pursuing a Master’s in Data Science and AI at{' '}
+          <A
+            href="https://www.uni-hamburg.de/"
+            icon={<Logo src="/static/images/logos/uhh.png" />}
+          >
+            Universität Hamburg
+          </A>
+          .
+        </p>
+        <p>
+          Alongside my studies, I've also worked as a Research Assistant at the
+          university. Previously, I was an AI Engineer at{' '}
+          <A
+            href="https://syntwin.ai"
+            icon={<Logo src="/static/images/logos/syntwin.png" />}
+          >
+            SynTwin
+          </A>
+          .
+        </p>
+        <p>
+          Find me on{' '}
+          <A
+            href="https://www.linkedin.com/in/nasrul-hudaa/"
+            icon={<LinkedInIcon />}
+          >
+            LinkedIn
+          </A>
+          ,{' '}
+          <A href="https://github.com/nsrul" icon={<GitHubIcon />}>
+            GitHub
+          </A>
+          , or{' '}
+          <A href="https://x.com/nnasrrull" icon={<XIcon />}>
+            X
+          </A>
+          . You can also{' '}
+          <A href="https://resume.nasrul.info" icon={<ResumeIcon />}>
+            view my résumé
+          </A>{' '}
+          or{' '}
+          <A href="mailto:hi@nasrul.info" icon={<PhoneIcon />}>
+            get in touch
+          </A>
+          .
+        </p>
+        {updated ? (
+          <p className="pane-meta">
+            Updated <time dateTime={updated.iso}>{updated.label}</time>
+          </p>
+        ) : null}
+      </div>
       {portrait ? (
         <img
           alt={portrait.alt}
           className="portrait"
-          height={1600}
+          height={1200}
           src={portrait.src}
           width={1200}
         />
