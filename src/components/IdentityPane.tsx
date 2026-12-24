@@ -1,7 +1,7 @@
 import { portrait } from '@lib/portfolio';
 import { Link } from '@tanstack/react-router';
 import { useTheme } from 'next-themes';
-import { useEffect, useState, type RefObject } from 'react';
+import { forwardRef, useEffect, useState, type RefObject } from 'react';
 
 const scrollKeys = new Set([
   'ArrowDown',
@@ -13,12 +13,14 @@ const scrollKeys = new Set([
   ' ',
 ]);
 
+// Listed top to bottom as they appear in the corner.
 export const sections = [
-  { id: 'featured', label: 'Featured', to: '/' },
-  { id: 'writing', label: 'Writing', to: '/writing' },
-  { id: 'open-source', label: 'Open source', to: '/open-source' },
-  { id: 'photography', label: 'Photography', to: '/photography' },
   { id: 'meeting', label: 'Book a meeting', to: '/meeting' },
+  { id: 'photography', label: 'Photography', to: '/photography' },
+  { id: 'open-source', label: 'Open source', to: '/open-source' },
+  { id: 'writing', label: 'Writing', to: '/writing' },
+  { id: 'featured', label: 'Featured', to: '/featured' },
+  { id: 'about', label: 'About', to: '/' },
 ] as const;
 
 export type PanelId = (typeof sections)[number]['id'];
@@ -29,6 +31,7 @@ export function usePaneKeyboard(paneRef: RefObject<HTMLElement | null>) {
     if (!pane) return;
 
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (!scrollKeys.has(event.key)) return;
       if (window.matchMedia('(max-width: 900px)').matches) return;
@@ -37,7 +40,7 @@ export function usePaneKeyboard(paneRef: RefObject<HTMLElement | null>) {
       if (target.closest('input, textarea, select, [contenteditable="true"]'))
         return;
 
-      const scroller = target.closest('.pane-a, .pane-b') ?? pane;
+      const scroller = target.closest('.pane-b') ?? pane;
       if (!(scroller instanceof HTMLElement)) return;
 
       const page = scroller.clientHeight * 0.85;
@@ -63,16 +66,47 @@ export function usePaneKeyboard(paneRef: RefObject<HTMLElement | null>) {
   }, [paneRef]);
 }
 
-export default function IdentityPane({ current }: { current: PanelId | null }) {
+// The section links and the theme control sit in the page's top-right corner.
+export const SectionNav = forwardRef<
+  HTMLElement,
+  { current: PanelId | null }
+>(({ current }, ref) => {
   return (
-    <aside className="pane-a">
+    <nav aria-label="Sections" className="site-nav" ref={ref}>
+      <ul>
+        {sections.map((section) => (
+          <li key={section.id}>
+            <Link
+              aria-current={current === section.id ? 'page' : undefined}
+              to={section.to}
+            >
+              {section.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+});
+SectionNav.displayName = 'SectionNav';
+
+export function SiteChrome({ current }: { current: PanelId | null }) {
+  return (
+    <div className="site-corner">
       <ThemeSwitch />
+      <SectionNav current={current} />
+    </div>
+  );
+}
+
+export function AboutColumn() {
+  return (
+    <div className="about">
       <h1>
         <a href="/">Nasrul Huda</a>
       </h1>
       <p>
-        I’m an AI/ML Engineer. I live in <mark>Hamburg, Germany</mark>.
-        Currently, I work at{' '}
+        I’m an AI/ML Engineer. I live in Hamburg, Germany. Currently, I work at{' '}
         <a href="https://pharos-labs.com" rel="noreferrer">
           Pharos Labs
         </a>{' '}
@@ -109,24 +143,8 @@ export default function IdentityPane({ current }: { current: PanelId | null }) {
         </a>{' '}
         or <a href="mailto:hi@nasrul.info">get in touch</a>.
       </p>
-      <nav aria-label="Sections">
-        <ul>
-          {sections.map((section) => (
-            <li key={section.id}>
-              <Link
-                aria-current={current === section.id ? 'page' : undefined}
-                to={section.to}
-              >
-                {section.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <p>
-        <em>
-          Last updated: <time dateTime="2026-11-01">1 November 2026</time>
-        </em>
+      <p className="pane-meta">
+        Updated <time dateTime="2026-11-01">1 Nov 2026</time>
       </p>
       {portrait ? (
         <img
@@ -139,7 +157,7 @@ export default function IdentityPane({ current }: { current: PanelId | null }) {
       ) : (
         <div aria-hidden className="portrait" />
       )}
-    </aside>
+    </div>
   );
 }
 

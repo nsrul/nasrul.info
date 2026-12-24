@@ -34,13 +34,13 @@ export default function ProjectMedia({
     el.muted = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
           el.play().catch(() => undefined);
         } else {
           el.pause();
         }
       },
-      { threshold: [0, 0.5] },
+      { threshold: [0, 0.2] },
     );
     observer.observe(el);
     return () => observer.disconnect();

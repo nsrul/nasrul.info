@@ -1,4 +1,6 @@
-import IdentityPane, {
+import {
+  AboutColumn,
+  SiteChrome,
   sections,
   usePaneKeyboard,
   type PanelId,
@@ -22,9 +24,10 @@ export default function Portfolio({ panel }: { panel: PanelId }) {
 
   return (
     <div className="portfolio">
-      <IdentityPane current={panel} />
+      <SiteChrome current={panel} />
 
       <main aria-label={label} className="pane-b" ref={paneRef}>
+        {panel === 'about' ? <AboutColumn /> : null}
         {panel === 'featured' ? <FeaturedPanel /> : null}
         {panel === 'writing' ? <WritingPanel /> : null}
         {panel === 'open-source' ? <OpenSourcePanel /> : null}
@@ -35,12 +38,26 @@ export default function Portfolio({ panel }: { panel: PanelId }) {
   );
 }
 
+function ProjectMeta({ project }: { project: Project }) {
+  return (
+    <>
+      <time dateTime={project.year}>{project.year}</time>
+      {project.role ? (
+        <>
+          <span aria-hidden="true"> · </span>
+          <span>{project.role}</span>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 function ProjectEntries({ items }: { items: Project[] }) {
   return items.map((project, index) => (
     <article className="entry" key={project.title}>
       <h2>{project.title}</h2>
       <p className="year">
-        <time dateTime={project.year}>{project.year}</time>
+        <ProjectMeta project={project} />
       </p>
       <div className="copy">{project.copy}</div>
       <div className="media">
@@ -57,7 +74,67 @@ function ProjectEntries({ items }: { items: Project[] }) {
 }
 
 function FeaturedPanel() {
-  return <ProjectEntries items={projects} />;
+  const leads = projects.filter((project) => project.tier === 'lead');
+  const features = projects.filter((project) => project.tier === 'feature');
+  const archive = projects.filter(
+    (project) => !project.tier || project.tier === 'archive',
+  );
+
+  return (
+    <div className="broadsheet-board">
+      <div className="lead-list">
+        <ProjectEntries items={leads} />
+      </div>
+
+      {features.length > 0 ? (
+        <div className="feature-pair">
+          {features.map((project) => (
+            <article className="feature-card" key={project.title}>
+              <div className="media">
+                <ProjectMedia
+                  alt={project.alt}
+                  poster={project.poster}
+                  video={project.video}
+                  webm={project.webm}
+                />
+              </div>
+              <p className="entry-meta">
+                <ProjectMeta project={project} />
+              </p>
+              <h2>{project.title}</h2>
+              <div className="copy">{project.copy}</div>
+            </article>
+          ))}
+        </div>
+      ) : null}
+
+      {archive.length > 0 ? (
+        <section aria-label="Earlier and research projects" className="archive-section">
+          <div className="broadsheet-grid">
+            {archive.map((project) => (
+              <article className="brief" key={project.title}>
+                <div className="media">
+                  <ProjectMedia
+                    alt={project.alt}
+                    poster={project.poster}
+                    video={project.video}
+                    webm={project.webm}
+                  />
+                </div>
+                <div className="brief-body">
+                  <p className="entry-meta">
+                    <ProjectMeta project={project} />
+                  </p>
+                  <h3>{project.title}</h3>
+                  <div className="copy">{project.copy}</div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
 }
 
 function WritingPanel() {
@@ -70,7 +147,11 @@ function WritingPanel() {
 }
 
 function OpenSourcePanel() {
-  return <ProjectEntries items={contributions} />;
+  return (
+    <div className="lead-list">
+      <ProjectEntries items={contributions} />
+    </div>
+  );
 }
 
 function PhotographyPanel() {
